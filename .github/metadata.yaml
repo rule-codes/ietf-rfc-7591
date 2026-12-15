@@ -1,0 +1,2 @@
+description: Use this package when an OAuth 2.0 client registers itself with an authorization server, or a server answers that registration: the client metadata, the client information response and the error response of RFC 7591.
+class: standard
