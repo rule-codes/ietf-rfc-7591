@@ -37,6 +37,7 @@ Class: standard.
 ## Laws
 
 - An omitted `token_endpoint_auth_method` means `client_secret_basic`; omitted `grant_types` mean `authorization_code`; omitted `response_types` mean `code` (section 2).
+- `client_id` and `scope` are read with RFC 6749's types: the identifier is printable ASCII, and the scope is one or more scope tokens separated by one space (RFC 6749 section 3.3 and Appendix A). Other values are refused as `invalidParameter`.
 - A client information response has a `client_id`. A `client_secret` comes with its `client_secret_expires_at`, where 0 means it does not expire (section 3.2.1).
 - Times are seconds since 1970-01-01T00:00:00Z, read as `Time.Instant`.
 - The error codes of section 3.2.2 are named; any other code is kept as its text.

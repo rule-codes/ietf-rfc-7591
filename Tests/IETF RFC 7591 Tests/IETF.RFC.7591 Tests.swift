@@ -16,7 +16,7 @@ extension `IETF.RFC.7591 Tests` {
     @Test
     func `3.2.1 the example response reads`() throws {
         let information = try IETF.RFC.`7591`.Information(decoding: Array(Self.response.utf8))
-        #expect(information.identifier == "s6BhdRkqt3")
+        #expect(information.identifier.description == "s6BhdRkqt3")
         #expect(information.secret?.value == "cf136dc3c1fc93f31185e5885805d")
         #expect(information.secret?.expiry?.seconds == 2_893_276_800)
         #expect(information.issued?.seconds == 2_893_256_800)
@@ -28,7 +28,7 @@ extension `IETF.RFC.7591 Tests` {
     @Test
     func `3.2.1 a secret that never expires has expiry zero`() throws {
         let information = IETF.RFC.`7591`.Information(
-            identifier: "c",
+            identifier: try .init("c"),
             secret: .init("s", expiry: nil),
             metadata: .init(redirects: [try Self.uri("https://client.example.org/callback")])
         )
@@ -60,7 +60,7 @@ extension `IETF.RFC.7591 Tests` {
             grantTypes: ["authorization_code"],
             responseTypes: ["code"],
             name: "Example",
-            scope: "read write",
+            scope: try .init("read write"),
             contacts: ["ve7jtb@example.org"]
         )
         #expect(try IETF.RFC.`7591`.Metadata(decoding: metadata.encoded()) == metadata)
@@ -74,5 +74,19 @@ extension `IETF.RFC.7591 Tests` {
         #expect(refusal.code == .invalidRedirectURI)
         #expect(try IETF.RFC.`7591`.Refusal(decoding: refusal.encoded()) == refusal)
         #expect(IETF.RFC.`7591`.Refusal.Code("temporarily_unavailable") == .other("temporarily_unavailable"))
+    }
+
+    @Test
+    func `2 a scope with two spaces in a row is refused`() {
+        #expect(throws: IETF.RFC.`7591`.Error.self) {
+            try IETF.RFC.`7591`.Metadata(decoding: Array(#"{"scope":"read  write"}"#.utf8))
+        }
+    }
+
+    @Test
+    func `3.2.1 a client_id outside printable ASCII is refused`() {
+        #expect(throws: IETF.RFC.`7591`.Error.self) {
+            try IETF.RFC.`7591`.Information(decoding: Array(#"{"client_id":"c\u0001"}"#.utf8))
+        }
     }
 }

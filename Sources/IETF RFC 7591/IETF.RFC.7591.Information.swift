@@ -1,11 +1,11 @@
 extension IETF.RFC.`7591` {
     public struct Information: Hashable, Sendable {
-        public let identifier: String
+        public let identifier: IETF.RFC.`6749`.Client.Identifier
         public let secret: Secret?
         public let issued: Time.Instant?
         public let metadata: Metadata
 
-        public init(identifier: String, secret: Secret? = nil, issued: Time.Instant? = nil, metadata: Metadata) {
+        public init(identifier: IETF.RFC.`6749`.Client.Identifier, secret: Secret? = nil, issued: Time.Instant? = nil, metadata: Metadata) {
             self.identifier = identifier
             self.secret = secret
             self.issued = issued
@@ -16,7 +16,7 @@ extension IETF.RFC.`7591` {
 
 extension IETF.RFC.`7591`.Information {
     public var json: IETF.RFC.`8259`.Object {
-        var object: IETF.RFC.`8259`.Object = ["client_id": .string(identifier)]
+        var object: IETF.RFC.`8259`.Object = ["client_id": .string(identifier.description)]
         if let secret {
             object["client_secret"] = .string(secret.value)
             object["client_secret_expires_at"] = .number(.init(secret.expiry?.seconds ?? 0))
@@ -32,7 +32,7 @@ extension IETF.RFC.`7591`.Information {
 
     public init(decoding bytes: some Swift::Sequence<UInt8>) throws(IETF.RFC.`7591`.Error) {
         let members = try IETF.RFC.`7591`.Members(decoding: bytes)
-        guard let identifier = try members.string("client_id") else { throw .missingParameter("client_id") }
+        guard let identifier = try members.identifier("client_id") else { throw .missingParameter("client_id") }
         var secret: Secret?
         if let value = try members.string("client_secret") {
             guard let expiry = try members.instant("client_secret_expires_at") else {

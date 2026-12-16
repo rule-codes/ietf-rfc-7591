@@ -8,7 +8,7 @@ extension IETF.RFC.`7591` {
         public var name: String?
         public var client: IETF.RFC.`3986`.URI?
         public var logo: IETF.RFC.`3986`.URI?
-        public var scope: String?
+        public var scope: IETF.RFC.`6749`.Scope?
         public var contacts: [String]
         public var terms: IETF.RFC.`3986`.URI?
         public var policy: IETF.RFC.`3986`.URI?
@@ -24,7 +24,7 @@ extension IETF.RFC.`7591` {
             name: String? = nil,
             client: IETF.RFC.`3986`.URI? = nil,
             logo: IETF.RFC.`3986`.URI? = nil,
-            scope: String? = nil,
+            scope: IETF.RFC.`6749`.Scope? = nil,
             contacts: [String] = [],
             terms: IETF.RFC.`3986`.URI? = nil,
             policy: IETF.RFC.`3986`.URI? = nil,
@@ -86,7 +86,7 @@ extension IETF.RFC.`7591`.Metadata {
             name: try members.string("client_name"),
             client: try members.uri("client_uri"),
             logo: try members.uri("logo_uri"),
-            scope: try members.string("scope"),
+            scope: try members.scope("scope"),
             contacts: try members.strings("contacts") ?? [],
             terms: try members.uri("tos_uri"),
             policy: try members.uri("policy_uri"),
@@ -104,7 +104,7 @@ extension IETF.RFC.`7591`.Metadata {
         if let name { object["client_name"] = .string(name) }
         if let client { object["client_uri"] = .string(client.value) }
         if let logo { object["logo_uri"] = .string(logo.value) }
-        if let scope { object["scope"] = .string(scope) }
+        if let scope { object["scope"] = .string(scope.description) }
         if !contacts.isEmpty { object["contacts"] = IETF.RFC.`7591`.Members.array(contacts) }
         if let terms { object["tos_uri"] = .string(terms.value) }
         if let policy { object["policy_uri"] = .string(policy.value) }

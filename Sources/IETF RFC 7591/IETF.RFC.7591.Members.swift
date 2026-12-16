@@ -52,6 +52,30 @@ extension IETF.RFC.`7591`.Members {
         return Time.Instant(secondsSinceUnixEpoch: seconds)
     }
 
+    func identifier(_ name: String) throws(IETF.RFC.`7591`.Error) -> IETF.RFC.`6749`.Client.Identifier? {
+        guard let text = try string(name) else { return nil }
+        return try Self.typed(name) { () throws(IETF.RFC.`6749`.Error) in try .init(text) }
+    }
+
+    func scope(_ name: String) throws(IETF.RFC.`7591`.Error) -> IETF.RFC.`6749`.Scope? {
+        guard let text = try string(name) else { return nil }
+        return try Self.typed(name) { () throws(IETF.RFC.`6749`.Error) in try .init(text) }
+    }
+
+    static func typed<Value>(
+        _ name: String,
+        _ make: () throws(IETF.RFC.`6749`.Error) -> Value
+    ) throws(IETF.RFC.`7591`.Error) -> Value {
+        do throws(IETF.RFC.`6749`.Error) {
+            return try make()
+        } catch {
+            guard case .invalidParameter(_, let reason) = error else {
+                throw .invalidParameter(name, reason: error.description)
+            }
+            throw .invalidParameter(name, reason: reason)
+        }
+    }
+
     static func uri(_ text: String, _ name: String) throws(IETF.RFC.`7591`.Error) -> IETF.RFC.`3986`.URI {
         do throws(IETF.RFC.`3986`.Error) {
             return try IETF.RFC.`3986`.URI(text)
