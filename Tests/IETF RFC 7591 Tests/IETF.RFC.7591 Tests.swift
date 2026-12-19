@@ -21,7 +21,7 @@ extension `IETF.RFC.7591 Tests` {
         #expect(information.secret?.expiry?.seconds == 2_893_276_800)
         #expect(information.issued?.seconds == 2_893_256_800)
         #expect(information.metadata.redirects.count == 2)
-        #expect(information.metadata.grantTypesInEffect == ["authorization_code", "refresh_token"])
+        #expect(information.metadata.effective.grants == ["authorization_code", "refresh_token"])
         #expect(information.metadata.name == "My Example Client")
     }
 
@@ -47,9 +47,9 @@ extension `IETF.RFC.7591 Tests` {
     @Test
     func `2 omitted values take the RFC's defaults`() {
         let metadata = IETF.RFC.`7591`.Metadata()
-        #expect(metadata.authMethodInEffect == "client_secret_basic")
-        #expect(metadata.grantTypesInEffect == ["authorization_code"])
-        #expect(metadata.responseTypesInEffect == ["code"])
+        #expect(metadata.effective.authMethod == "client_secret_basic")
+        #expect(metadata.effective.grants == ["authorization_code"])
+        #expect(metadata.effective.responses == ["code"])
     }
 
     @Test
@@ -57,8 +57,8 @@ extension `IETF.RFC.7591 Tests` {
         let metadata = IETF.RFC.`7591`.Metadata(
             redirects: [try Self.uri("https://client.example.org/callback")],
             tokenEndpointAuthMethod: "none",
-            grantTypes: ["authorization_code"],
-            responseTypes: ["code"],
+            grants: ["authorization_code"],
+            responses: ["code"],
             name: "Example",
             scope: try .init("read write"),
             contacts: ["ve7jtb@example.org"]

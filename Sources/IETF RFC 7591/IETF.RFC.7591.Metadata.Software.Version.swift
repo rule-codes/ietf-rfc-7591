@@ -1,5 +1,5 @@
-extension IETF.RFC.`7591`.Metadata {
-    public struct SoftwareVersion: Hashable, Sendable {
+extension IETF.RFC.`7591`.Metadata.Software {
+    public struct Version: Hashable, Sendable {
         public let text: String
 
         public init(_ text: String) {

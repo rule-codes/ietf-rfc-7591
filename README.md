@@ -30,7 +30,7 @@ Class: standard.
 - `IETF.RFC.7591.Information` (struct)
 - `IETF.RFC.7591.Information.Secret` (struct)
 - `IETF.RFC.7591.Metadata` (struct)
-- `IETF.RFC.7591.Metadata.SoftwareVersion` (struct)
+- `IETF.RFC.7591.Metadata.Software` (struct), `IETF.RFC.7591.Metadata.Software.Version` (struct)
 - `IETF.RFC.7591.Refusal` (struct)
 - `IETF.RFC.7591.Refusal.Code` (enum)
 
