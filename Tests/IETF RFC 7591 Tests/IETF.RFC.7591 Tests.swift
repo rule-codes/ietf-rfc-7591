@@ -61,7 +61,8 @@ extension `IETF.RFC.7591 Tests` {
             responses: ["code"],
             name: "Example",
             scope: try .init("read write"),
-            contacts: ["ve7jtb@example.org"]
+            contacts: ["ve7jtb@example.org"],
+            software: .init(id: "4NRB1-0XZABZI9E6-5SM3R", version: .init("2.1"))
         )
         #expect(try IETF.RFC.`7591`.Metadata(decoding: metadata.encoded()) == metadata)
     }

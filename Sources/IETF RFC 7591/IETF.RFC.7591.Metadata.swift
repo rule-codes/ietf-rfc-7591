@@ -62,10 +62,6 @@ extension IETF.RFC.`7591`.Metadata {
         IETF.RFC.`8259`.Encode.encode(.object(json))
     }
 
-    public init(json object: IETF.RFC.`8259`.Object) throws(IETF.RFC.`7591`.Error) {
-        try self.init(IETF.RFC.`7591`.Members(object))
-    }
-
     public init(decoding bytes: some Swift::Sequence<UInt8>) throws(IETF.RFC.`7591`.Error) {
         try self.init(IETF.RFC.`7591`.Members(decoding: bytes))
     }

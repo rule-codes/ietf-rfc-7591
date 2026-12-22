@@ -46,11 +46,6 @@
 
         @Test
         func `IETF RFC 7591 Metadata by hand`() throws {
-            let metadata = IETF.RFC.`7591`.Metadata()
-            let object = metadata.json
-            Self.record("IETF.RFC.`7591`.Metadata.init(json:)", expected: 0) {
-                do throws(IETF.RFC.`7591`.Error) { Benchmark.consume(try IETF.RFC.`7591`.Metadata(json: object)) } catch {}
-            }
             Self.record("IETF.RFC.`7591`.Metadata.init(decoding:)", expected: 4) {
                 do throws(IETF.RFC.`7591`.Error) { Benchmark.consume(try IETF.RFC.`7591`.Metadata(decoding: Array("{}".utf8))) } catch {}
             }
