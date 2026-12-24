@@ -52,6 +52,16 @@ extension IETF.RFC.`7591`.Members {
         return Time.Instant(secondsSinceUnixEpoch: seconds)
     }
 
+    func keys(_ name: String) throws(IETF.RFC.`7591`.Error) -> IETF.RFC.`7517`.Key.Set? {
+        guard let value = object[name], !value.isNull else { return nil }
+        guard let set = value.object else { throw .invalidParameter(name, reason: "must be a JSON Web Key Set") }
+        do throws(IETF.RFC.`7517`.Error) {
+            return try IETF.RFC.`7517`.Key.Set(json: set)
+        } catch {
+            throw .invalidParameter(name, reason: "must be a JSON Web Key Set")
+        }
+    }
+
     func identifier(_ name: String) throws(IETF.RFC.`7591`.Error) -> IETF.RFC.`6749`.Client.Identifier? {
         guard let text = try string(name) else { return nil }
         return try Self.typed(name) { () throws(IETF.RFC.`6749`.Error) in try .init(text) }

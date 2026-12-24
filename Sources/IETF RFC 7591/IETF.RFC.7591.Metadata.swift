@@ -13,6 +13,7 @@ extension IETF.RFC.`7591` {
         public var terms: IETF.RFC.`3986`.URI?
         public var policy: IETF.RFC.`3986`.URI?
         public var jwks: IETF.RFC.`3986`.URI?
+        public var keys: IETF.RFC.`7517`.Key.Set?
         public var software: Software
 
         public init(
@@ -28,7 +29,8 @@ extension IETF.RFC.`7591` {
             terms: IETF.RFC.`3986`.URI? = nil,
             policy: IETF.RFC.`3986`.URI? = nil,
             jwks: IETF.RFC.`3986`.URI? = nil,
-            software: Software = Software()
+            software: Software = Software(),
+            keys: IETF.RFC.`7517`.Key.Set? = nil
         ) {
             self.redirects = redirects
             self.tokenEndpointAuthMethod = tokenEndpointAuthMethod
@@ -43,6 +45,7 @@ extension IETF.RFC.`7591` {
             self.policy = policy
             self.jwks = jwks
             self.software = software
+            self.keys = keys
         }
     }
 }
@@ -67,6 +70,9 @@ extension IETF.RFC.`7591`.Metadata {
     }
 
     init(_ members: IETF.RFC.`7591`.Members) throws(IETF.RFC.`7591`.Error) {
+        let jwks = try members.uri("jwks_uri")
+        let keys = try members.keys("jwks")
+        guard jwks == nil || keys == nil else { throw .invalidParameter("jwks", reason: "must not be present with jwks_uri") }
         self.init(
             redirects: try members.uris("redirect_uris") ?? [],
             tokenEndpointAuthMethod: try members.string("token_endpoint_auth_method"),
@@ -79,11 +85,12 @@ extension IETF.RFC.`7591`.Metadata {
             contacts: try members.strings("contacts") ?? [],
             terms: try members.uri("tos_uri"),
             policy: try members.uri("policy_uri"),
-            jwks: try members.uri("jwks_uri"),
+            jwks: jwks,
             software: Software(
                 id: try members.string("software_id"),
                 version: try members.string("software_version").map(Software.Version.init)
-            )
+            ),
+            keys: keys
         )
     }
 
@@ -100,6 +107,7 @@ extension IETF.RFC.`7591`.Metadata {
         if let terms { object["tos_uri"] = .string(terms.value) }
         if let policy { object["policy_uri"] = .string(policy.value) }
         if let jwks { object["jwks_uri"] = .string(jwks.value) }
+        if let keys { object["jwks"] = .object(keys.json) }
         if let id = software.id { object["software_id"] = .string(id) }
         if let version = software.version { object["software_version"] = .string(version.text) }
     }

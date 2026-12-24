@@ -90,4 +90,18 @@ extension `IETF.RFC.7591 Tests` {
             try IETF.RFC.`7591`.Information(decoding: Array(#"{"client_id":"c\u0001"}"#.utf8))
         }
     }
+
+    @Test
+    func `2 a key set by value reads back to an equal value`() throws {
+        let read = try IETF.RFC.`7591`.Metadata(decoding: Array(#"{"jwks":{"keys":[{"kty":"RSA","kid":"a"}]}}"#.utf8))
+        #expect(read.keys?.keys.map(\.identifier) == ["a"])
+        #expect(try IETF.RFC.`7591`.Metadata(decoding: read.encoded()) == read)
+    }
+
+    @Test
+    func `2 jwks_uri and jwks together are refused`() {
+        #expect(throws: IETF.RFC.`7591`.Error.invalidParameter("jwks", reason: "must not be present with jwks_uri")) {
+            try IETF.RFC.`7591`.Metadata(decoding: Array(#"{"jwks_uri":"https://client.example.org/keys","jwks":{"keys":[]}}"#.utf8))
+        }
+    }
 }
