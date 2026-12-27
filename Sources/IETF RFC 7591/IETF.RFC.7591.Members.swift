@@ -79,9 +79,8 @@ extension IETF.RFC.`7591`.Members {
         do throws(IETF.RFC.`6749`.Error) {
             return try make()
         } catch {
-            guard case .invalidParameter(_, let reason) = error else {
-                throw .invalidParameter(name, reason: error.description)
-            }
+            var reason = error.description
+            if case .invalidParameter(_, let stated) = error { reason = stated }
             throw .invalidParameter(name, reason: reason)
         }
     }

@@ -104,4 +104,85 @@ extension `IETF.RFC.7591 Tests` {
             try IETF.RFC.`7591`.Metadata(decoding: Array(#"{"jwks_uri":"https://client.example.org/keys","jwks":{"keys":[]}}"#.utf8))
         }
     }
+
+    @Test
+    func `2 every member of the metadata is written under the RFC's name`() throws {
+        let metadata = IETF.RFC.`7591`.Metadata(
+            redirects: [try Self.uri("https://c.example/r")],
+            tokenEndpointAuthMethod: "none",
+            grants: ["g"],
+            responses: ["code"],
+            name: "n",
+            client: try Self.uri("https://c.example/"),
+            logo: try Self.uri("https://c.example/l"),
+            scope: try .init("a b"),
+            contacts: ["m@c.example"],
+            terms: try Self.uri("https://c.example/t"),
+            policy: try Self.uri("https://c.example/p"),
+            jwks: try Self.uri("https://c.example/j"),
+            software: .init(id: "i", version: .init("v"))
+        )
+        #expect(
+            String(decoding: metadata.encoded(), as: UTF8.self)
+                == #"{"redirect_uris":["https://c.example/r"],"token_endpoint_auth_method":"none","grant_types":["g"],"response_types":["code"],"client_name":"n","client_uri":"https://c.example/","logo_uri":"https://c.example/l","scope":"a b","contacts":["m@c.example"],"tos_uri":"https://c.example/t","policy_uri":"https://c.example/p","jwks_uri":"https://c.example/j","software_id":"i","software_version":"v"}"#
+        )
+        #expect(try IETF.RFC.`7591`.Metadata(decoding: metadata.encoded()) == metadata)
+    }
+
+    @Test
+    func `3.2.1 the example response keeps its times when it is written and read again`() throws {
+        let information = try IETF.RFC.`7591`.Information(decoding: Array(Self.response.utf8))
+        #expect(try IETF.RFC.`7591`.Information(decoding: information.encoded()) == information)
+    }
+
+    @Test(
+        arguments: [
+            ("invalid_redirect_uri", .invalidRedirectURI), ("invalid_client_metadata", .invalidClientMetadata),
+            ("invalid_software_statement", .invalidSoftwareStatement), ("unapproved_software_statement", .unapprovedSoftwareStatement),
+            ("temporarily_unavailable", .other("temporarily_unavailable")),
+        ] as [(String, IETF.RFC.`7591`.Refusal.Code)]
+    )
+    func `3.2.2 an error code reads and writes as the RFC spells it`(text: String, code: IETF.RFC.`7591`.Refusal.Code) throws {
+        let refusal = try IETF.RFC.`7591`.Refusal(decoding: Array(#"{"error":"\#(text)"}"#.utf8))
+        #expect(refusal == IETF.RFC.`7591`.Refusal(code))
+        #expect(String(decoding: refusal.encoded(), as: UTF8.self) == #"{"error":"\#(text)"}"#)
+    }
+
+    @Test
+    func `3.2 a response without the member it must have is refused`() {
+        #expect(throws: IETF.RFC.`7591`.Error.missingParameter("client_id")) {
+            try IETF.RFC.`7591`.Information(decoding: Array(#"{"client_id":null}"#.utf8))
+        }
+        #expect(throws: IETF.RFC.`7591`.Error.missingParameter("error")) {
+            try IETF.RFC.`7591`.Refusal(decoding: Array("{}".utf8))
+        }
+    }
+
+    @Test
+    func `a text that is no JSON object is refused`() {
+        #expect(throws: IETF.RFC.`7591`.Error.notAnObject) { try IETF.RFC.`7591`.Metadata(decoding: Array("[]".utf8)) }
+        #expect {
+            try IETF.RFC.`7591`.Metadata(decoding: Array("{".utf8))
+        } throws: { error in
+            guard case .invalidJSON = error as? IETF.RFC.`7591`.Error else { return false }
+            return true
+        }
+    }
+
+    @Test(arguments: [
+        ("client_name", "1", "must be a JSON string"),
+        ("contacts", #""m@c.example""#, "must be a JSON array of strings"),
+        ("contacts", "[1]", "must be a JSON array of strings"),
+        ("client_id_issued_at", "1.5", "must be a whole number of seconds"),
+        ("client_id_issued_at", #""1""#, "must be a whole number of seconds"),
+        ("jwks", "[]", "must be a JSON Web Key Set"),
+        ("jwks", "{}", "must be a JSON Web Key Set"),
+        ("logo_uri", #""a b""#, "must be a URI"),
+        ("scope", #""""#, "must not be empty"),
+    ])
+    func `2 a member of the wrong kind is refused by its name`(name: String, value: String, reason: String) {
+        #expect(throws: IETF.RFC.`7591`.Error.invalidParameter(name, reason: reason)) {
+            try IETF.RFC.`7591`.Information(decoding: Array(#"{"client_id":"c","\#(name)":\#(value)}"#.utf8))
+        }
+    }
 }
