@@ -86,7 +86,7 @@ extension IETF.RFC.`7591`.Members {
     }
 
     static func uri(_ text: String, _ name: String) throws(IETF.RFC.`7591`.Error) -> IETF.RFC.`3986`.URI {
-        do throws(IETF.RFC.`3986`.Error) {
+        do {
             return try IETF.RFC.`3986`.URI(text)
         } catch {
             throw .invalidParameter(name, reason: "must be a URI")
