@@ -1,3 +1,5 @@
+public import Byte
+
 extension IETF.RFC.`7591` {
     public struct Information: Hashable, Sendable {
         public let identifier: IETF.RFC.`6749`.Client.Identifier
@@ -26,11 +28,11 @@ extension IETF.RFC.`7591`.Information {
         return object
     }
 
-    public func encoded() -> [UInt8] {
+    public func encoded() -> [Byte] {
         IETF.RFC.`8259`.Encode.encode(.object(json))
     }
 
-    public init(decoding bytes: some Swift::Sequence<UInt8>) throws(IETF.RFC.`7591`.Error) {
+    public init(decoding bytes: some Swift::Sequence<Byte>) throws(IETF.RFC.`7591`.Error) {
         let members = try IETF.RFC.`7591`.Members(decoding: bytes)
         guard let identifier = try members.identifier("client_id") else { throw .missingParameter("client_id") }
         var secret: Secret?

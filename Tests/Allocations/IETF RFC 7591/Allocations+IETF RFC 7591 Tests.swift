@@ -1,12 +1,12 @@
 #if (os(macOS) || os(Linux)) && !DEBUG
+    import Byte
     import Benchmark
     import IETF_RFC_7591
     import Testing
 
     extension Allocations {
         static let body = Array(
-            #"{"client_id":"c","client_secret":"s","client_secret_expires_at":0,"redirect_uris":["https://client.example.org/callback"]}"#
-                .utf8
+            utf8: #"{"client_id":"c","client_secret":"s","client_secret_expires_at":0,"redirect_uris":["https://client.example.org/callback"]}"#
         )
 
         @Test
@@ -47,14 +47,14 @@
         @Test
         func `IETF RFC 7591 Metadata by hand`() throws {
             Self.record("IETF.RFC.`7591`.Metadata.init(decoding:)", expected: 4) {
-                do throws(IETF.RFC.`7591`.Error) { Benchmark.consume(try IETF.RFC.`7591`.Metadata(decoding: Array("{}".utf8))) } catch {}
+                do throws(IETF.RFC.`7591`.Error) { Benchmark.consume(try IETF.RFC.`7591`.Metadata(decoding: Array(utf8: "{}"))) } catch {}
             }
         }
 
         @Test
         func `IETF RFC 7591 Refusal decoding by hand`() {
             Self.record("IETF.RFC.`7591`.Refusal.init(decoding:)", expected: 17) {
-                do throws(IETF.RFC.`7591`.Error) { Benchmark.consume(try IETF.RFC.`7591`.Refusal(decoding: Array(#"{"error":"x"}"#.utf8))) } catch {}
+                do throws(IETF.RFC.`7591`.Error) { Benchmark.consume(try IETF.RFC.`7591`.Refusal(decoding: Array(utf8: #"{"error":"x"}"#))) } catch {}
             }
         }
     }

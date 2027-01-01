@@ -8,10 +8,10 @@ extension IETF.RFC.`7591` {
             self.object = object
         }
 
-        init(decoding bytes: some Swift::Sequence<UInt8>) throws(IETF.RFC.`7591`.Error) {
+        init(decoding bytes: some Swift::Sequence<Byte>) throws(IETF.RFC.`7591`.Error) {
             let value: IETF.RFC.`8259`.Value
             do throws(IETF.RFC.`8259`.Error) {
-                value = try IETF.RFC.`8259`.Decode.parse(bytes.map { Byte(bitPattern: $0) })
+                value = try IETF.RFC.`8259`.Decode.parse(Array(bytes))
             } catch {
                 throw .invalidJSON(error)
             }

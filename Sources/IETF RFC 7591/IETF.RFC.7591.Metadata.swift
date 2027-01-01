@@ -1,3 +1,5 @@
+public import Byte
+
 extension IETF.RFC.`7591` {
     // UNFROZEN: holds a subset of the RFC 7591 client metadata; more will be added
     public struct Metadata: Hashable, Sendable {
@@ -61,11 +63,11 @@ extension IETF.RFC.`7591`.Metadata {
         return object
     }
 
-    public func encoded() -> [UInt8] {
+    public func encoded() -> [Byte] {
         IETF.RFC.`8259`.Encode.encode(.object(json))
     }
 
-    public init(decoding bytes: some Swift::Sequence<UInt8>) throws(IETF.RFC.`7591`.Error) {
+    public init(decoding bytes: some Swift::Sequence<Byte>) throws(IETF.RFC.`7591`.Error) {
         try self.init(IETF.RFC.`7591`.Members(decoding: bytes))
     }
 

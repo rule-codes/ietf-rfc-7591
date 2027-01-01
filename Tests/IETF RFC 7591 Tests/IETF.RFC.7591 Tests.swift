@@ -1,3 +1,4 @@
+import Byte
 import IETF_RFC_7591
 import Testing
 
@@ -15,7 +16,7 @@ struct `IETF.RFC.7591 Tests` {
 extension `IETF.RFC.7591 Tests` {
     @Test
     func `3.2.1 the example response reads`() throws {
-        let information = try IETF.RFC.`7591`.Information(decoding: Array(Self.response.utf8))
+        let information = try IETF.RFC.`7591`.Information(decoding: Array(utf8: Self.response))
         #expect(information.identifier.description == "s6BhdRkqt3")
         #expect(information.secret?.value == "cf136dc3c1fc93f31185e5885805d")
         #expect(information.secret?.expiry?.seconds == 2_893_276_800)
@@ -40,7 +41,7 @@ extension `IETF.RFC.7591 Tests` {
     @Test
     func `3.2.1 a secret without its expiry is refused`() {
         #expect(throws: IETF.RFC.`7591`.Error.missingParameter("client_secret_expires_at")) {
-            try IETF.RFC.`7591`.Information(decoding: Array(#"{"client_id":"c","client_secret":"s"}"#.utf8))
+            try IETF.RFC.`7591`.Information(decoding: Array(utf8: #"{"client_id":"c","client_secret":"s"}"#))
         }
     }
 
@@ -70,7 +71,7 @@ extension `IETF.RFC.7591 Tests` {
     @Test
     func `3.2.2 the error response reads and writes`() throws {
         let refusal = try IETF.RFC.`7591`.Refusal(
-            decoding: Array(#"{"error":"invalid_redirect_uri","error_description":"The redirection URI http://sketchy.example.com is not allowed by this server."}"#.utf8)
+            decoding: Array(utf8: #"{"error":"invalid_redirect_uri","error_description":"The redirection URI http://sketchy.example.com is not allowed by this server."}"#)
         )
         #expect(refusal.code == .invalidRedirectURI)
         #expect(try IETF.RFC.`7591`.Refusal(decoding: refusal.encoded()) == refusal)
@@ -80,20 +81,20 @@ extension `IETF.RFC.7591 Tests` {
     @Test
     func `2 a scope with two spaces in a row is refused`() {
         #expect(throws: IETF.RFC.`7591`.Error.self) {
-            try IETF.RFC.`7591`.Metadata(decoding: Array(#"{"scope":"read  write"}"#.utf8))
+            try IETF.RFC.`7591`.Metadata(decoding: Array(utf8: #"{"scope":"read  write"}"#))
         }
     }
 
     @Test
     func `3.2.1 a client_id outside printable ASCII is refused`() {
         #expect(throws: IETF.RFC.`7591`.Error.self) {
-            try IETF.RFC.`7591`.Information(decoding: Array(#"{"client_id":"c\u0001"}"#.utf8))
+            try IETF.RFC.`7591`.Information(decoding: Array(utf8: #"{"client_id":"c\u0001"}"#))
         }
     }
 
     @Test
     func `2 a key set by value reads back to an equal value`() throws {
-        let read = try IETF.RFC.`7591`.Metadata(decoding: Array(#"{"jwks":{"keys":[{"kty":"RSA","kid":"a"}]}}"#.utf8))
+        let read = try IETF.RFC.`7591`.Metadata(decoding: Array(utf8: #"{"jwks":{"keys":[{"kty":"RSA","kid":"a"}]}}"#))
         #expect(read.keys?.keys.map(\.identifier) == ["a"])
         #expect(try IETF.RFC.`7591`.Metadata(decoding: read.encoded()) == read)
     }
@@ -101,7 +102,7 @@ extension `IETF.RFC.7591 Tests` {
     @Test
     func `2 jwks_uri and jwks together are refused`() {
         #expect(throws: IETF.RFC.`7591`.Error.invalidParameter("jwks", reason: "must not be present with jwks_uri")) {
-            try IETF.RFC.`7591`.Metadata(decoding: Array(#"{"jwks_uri":"https://client.example.org/keys","jwks":{"keys":[]}}"#.utf8))
+            try IETF.RFC.`7591`.Metadata(decoding: Array(utf8: #"{"jwks_uri":"https://client.example.org/keys","jwks":{"keys":[]}}"#))
         }
     }
 
@@ -131,7 +132,7 @@ extension `IETF.RFC.7591 Tests` {
 
     @Test
     func `3.2.1 the example response keeps its times when it is written and read again`() throws {
-        let information = try IETF.RFC.`7591`.Information(decoding: Array(Self.response.utf8))
+        let information = try IETF.RFC.`7591`.Information(decoding: Array(utf8: Self.response))
         #expect(try IETF.RFC.`7591`.Information(decoding: information.encoded()) == information)
     }
 
@@ -143,7 +144,7 @@ extension `IETF.RFC.7591 Tests` {
         ] as [(String, IETF.RFC.`7591`.Refusal.Code)]
     )
     func `3.2.2 an error code reads and writes as the RFC spells it`(text: String, code: IETF.RFC.`7591`.Refusal.Code) throws {
-        let refusal = try IETF.RFC.`7591`.Refusal(decoding: Array(#"{"error":"\#(text)"}"#.utf8))
+        let refusal = try IETF.RFC.`7591`.Refusal(decoding: Array(utf8: #"{"error":"\#(text)"}"#))
         #expect(refusal == IETF.RFC.`7591`.Refusal(code))
         #expect(String(decoding: refusal.encoded(), as: UTF8.self) == #"{"error":"\#(text)"}"#)
     }
@@ -151,18 +152,18 @@ extension `IETF.RFC.7591 Tests` {
     @Test
     func `3.2 a response without the member it must have is refused`() {
         #expect(throws: IETF.RFC.`7591`.Error.missingParameter("client_id")) {
-            try IETF.RFC.`7591`.Information(decoding: Array(#"{"client_id":null}"#.utf8))
+            try IETF.RFC.`7591`.Information(decoding: Array(utf8: #"{"client_id":null}"#))
         }
         #expect(throws: IETF.RFC.`7591`.Error.missingParameter("error")) {
-            try IETF.RFC.`7591`.Refusal(decoding: Array("{}".utf8))
+            try IETF.RFC.`7591`.Refusal(decoding: Array(utf8: "{}"))
         }
     }
 
     @Test
     func `a text that is no JSON object is refused`() {
-        #expect(throws: IETF.RFC.`7591`.Error.notAnObject) { try IETF.RFC.`7591`.Metadata(decoding: Array("[]".utf8)) }
+        #expect(throws: IETF.RFC.`7591`.Error.notAnObject) { try IETF.RFC.`7591`.Metadata(decoding: Array(utf8: "[]")) }
         #expect {
-            try IETF.RFC.`7591`.Metadata(decoding: Array("{".utf8))
+            try IETF.RFC.`7591`.Metadata(decoding: Array(utf8: "{"))
         } throws: { error in
             guard case .invalidJSON = error as? IETF.RFC.`7591`.Error else { return false }
             return true
@@ -182,7 +183,7 @@ extension `IETF.RFC.7591 Tests` {
     ])
     func `2 a member of the wrong kind is refused by its name`(name: String, value: String, reason: String) {
         #expect(throws: IETF.RFC.`7591`.Error.invalidParameter(name, reason: reason)) {
-            try IETF.RFC.`7591`.Information(decoding: Array(#"{"client_id":"c","\#(name)":\#(value)}"#.utf8))
+            try IETF.RFC.`7591`.Information(decoding: Array(utf8: #"{"client_id":"c","\#(name)":\#(value)}"#))
         }
     }
 }
